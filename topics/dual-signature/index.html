@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SET 이중서명</title>
-<meta name="claude:search" content="SET 전자결제 프로토콜의 이중서명(dual signature)을 12단계 애니메이션으로 설명하는 한국어 학습 페이지. 주문정보와 지불정보가 해시, 서명, 전자봉투를 거쳐 상점과 은행에서 검증되는 과정을 넘겨 보고, 값을 직접 바꿔 검증이 실패하는 모습을 확인한다. 장소마다 배경색이 바뀌는 그림 무대가 있다.">
+<meta name="claude:search" content="SET 전자결제 프로토콜의 이중서명(dual signature)을 짧은 배경 소개와 10단계 애니메이션으로 설명하는 한국어 학습 페이지. 주문정보와 지불정보가 해시, 서명, 전자봉투를 거쳐 상점과 은행에서 검증되는 과정을 넘겨 보고, 값을 직접 바꿔 검증이 실패하는 모습을 확인한다. 장소마다 배경색이 바뀌는 그림 무대가 있다.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
 <style>
 :root{color-scheme:light dark;
@@ -26,7 +26,7 @@ svg.ic{width:100%;height:100%;display:block}
 /* 단계별 무대 */
 #player{transition:background .6s;padding-top:clamp(18px,3vw,36px)}
 [data-scene=net]{background:var(--net)}[data-scene=cust]{background:var(--cust)}[data-scene=shop]{background:var(--shop)}[data-scene=bank]{background:var(--bank)}
-.play{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px 40px;margin-top:14px}
+.play{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px 40px}
 .left{grid-row:1}
 #stage{position:relative;height:480px}
 #lines{position:absolute;inset:0;width:100%;height:100%}
@@ -39,12 +39,19 @@ svg.ic{width:100%;height:100%;display:block}
 .it.who i{width:88px;height:88px}
 .it.op i{width:44px;height:44px}.it.op.h i{width:34px;height:34px}
 .it.op.h i{background:var(--ink);color:var(--bg);border-radius:50%;font:600 19px/34px "IBM Plex Mono",monospace}
-.it.doc{width:min(44%,190px)}.it.doc dl{margin:0;padding:12px;background:var(--card);border-top:7px solid var(--c);text-align:left;font-size:14px;line-height:1.5;box-shadow:5px 6px 0 #0003}
-.doc dt{color:var(--soft);font-size:13px}.doc dd{margin:0 0 5px;font-weight:600}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px 56px;align-items:center}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(12px,3vw,32px)}
+figure{margin:0;text-align:center;font-weight:600;line-height:1.4}figure .ic{width:84px;height:84px;margin:auto}figcaption span{display:block;font-weight:400;font-size:14px}
+.buyer{grid-column:1/-1}.path{display:flex;flex-direction:column}
+.path::before,.path::after{content:"";height:26px;width:0;margin:0 auto;border-left:3px dashed var(--ink)}
+.path::after{order:1}.path figure{order:2}.slip{flex:1;background:var(--card);border-top:7px solid var(--c)}
+.slip h3{display:flex;align-items:center;gap:8px;padding:10px 12px 0;font-size:20px}.slip h3 .ic{width:32px;height:32px;flex:none}
+.slip dl{margin:0;padding:8px 12px 10px;font-size:14px;line-height:1.5}.slip dt{color:var(--soft);font-size:13px}.slip dd{margin:0 0 4px;font-weight:600}
 .id{display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border:3px solid var(--c);border-radius:6px;padding:3px;aspect-ratio:1}
 .id s{aspect-ratio:1}.id .f{background:var(--c)}
 #place{font-weight:600}
-nav{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-top:8px}
+nav{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:8px}
+nav span{font-size:13px;line-height:1.5;white-space:nowrap;border-top:3px solid #0003;padding-top:3px}nav .now{border-color:var(--ink);font-weight:600}
 nav button{padding:0;border-width:0 0 5px;border-color:#0003;border-radius:4px;background:light-dark(#fff8,#0004)}
 nav button.past{border-color:var(--ink)}nav button[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ctl{display:flex;gap:8px;margin-top:10px}.ctl #next{background:var(--ink);color:var(--bg);flex:1}
@@ -69,9 +76,9 @@ table{width:100%;border-collapse:collapse;margin-top:20px}th,td{text-align:left;
 tbody th{white-space:nowrap}td strong{display:block;font:400 22px/1.3 "Do Hyeon",sans-serif}
 .qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 48px;margin-top:22px}
 .note{font-size:14px;color:var(--soft);max-width:60em}
-@media(max-width:860px){.play,.qa{grid-template-columns:minmax(0,1fr)}.left{grid-row:auto}}
+@media(max-width:860px){.play,.qa,.intro{grid-template-columns:minmax(0,1fr)}.left{grid-row:auto}}
 @media(max-width:860px){.wide{grid-template-columns:max-content minmax(0,1fr)}}
-@media(max-width:600px){#stage{height:440px}nav{grid-template-columns:repeat(6,1fr)}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#stage{height:440px}.slip dl{padding-inline:9px;font-size:13px}.slip dd{letter-spacing:-.02em}.two{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}#lines path{animation:none;opacity:.65}}
 </style></head><body>
 
@@ -88,8 +95,23 @@ tbody th{white-space:nowrap}td strong{display:block;font:400 22px/1.3 "Do Hyeon"
 </defs></svg>
 
 <main>
-<section class="band" id="player" data-scene="net"><div class="in">
-<h1>SET 이중서명</h1>
+<section class="band" data-scene="net"><div class="in intro">
+<div>
+ <h1>SET 이중서명</h1>
+ <p>카드로 결제할 때 상점은 카드번호를 알 필요가 없고, 은행은 무엇을 샀는지 알 필요가 없습니다. 그래서 거래를 지불정보(PI)와 주문정보(OI)로 나누고, 양쪽에 같은 거래번호를 넣습니다.</p>
+ <p>그런데 완전히 떼어 놓으면 “이 결제는 이 주문의 것”이라는 증거가 사라집니다. 이중서명은 <b>서로 숨기면서도 하나로 묶는</b> 방법입니다.</p>
+ <dl class="gl" data-gl="SET OI PI PG" aria-label="약어 풀이"></dl>
+</div>
+<div class="split">
+ <figure class="buyer"><svg class="ic"><use href="#person"/></svg><figcaption>고객</figcaption></figure>
+ <div class="path"><div class="slip" style="--c:var(--pi)"><h3><svg class="ic"><use href="#card"/></svg>지불정보 PI</h3><dl><dt>카드번호</dt><dd>0000-1111-2222-3333</dd><dt>금액</dt><dd>89,000원</dd><dt>거래번호</dt><dd>T-1024</dd></dl></div>
+  <figure><svg class="ic"><use href="#bank"/></svg><figcaption>은행(PG)<span>주문 내용은 못 본다</span></figcaption></figure></div>
+ <div class="path"><div class="slip" style="--c:var(--oi)"><h3><svg class="ic"><use href="#receipt"/></svg>주문정보 OI</h3><dl><dt>품목</dt><dd>무선 이어폰</dd><dt>수량</dt><dd>1개</dd><dt>거래번호</dt><dd>T-1024</dd></dl></div>
+  <figure><svg class="ic"><use href="#shop"/></svg><figcaption>상점<span>카드번호는 못 본다</span></figcaption></figure></div>
+</div>
+</div></section>
+
+<section class="band" id="player" data-scene="cust"><div class="in">
 <div class="play">
  <div class="left">
   <div id="place"></div>
@@ -173,12 +195,9 @@ const ident=(h,c)=>{let o='';for(let y=0;y<5;y++)for(let x=0;x<5;x++)o+=`<s clas
 const ic=(n,k)=>`<svg class="ic" style="--k:${k||''}"><use href="#${n}"/></svg>`;
 
 /* ---- 무대에 오르는 물건: [종류, 그림, 이름] ---- */
-const doc=(c,rows)=>`<dl style="--c:var(--${c})">${rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>`;
 const T={
- cust:['who',ic('person'),'고객'],shop:['who',ic('shop'),'상점'],bank:['who',ic('bank'),'은행(PG)'],
+ cust:['who',ic('person'),'고객'],
  pi:['',ic('card'),'지불정보 PI'],oi:['',ic('receipt'),'주문정보 OI'],
- pid:['doc',doc('pi',[['카드번호','0000-1111-2222-3333'],['금액','89,000원'],['거래번호','T-1024']])],
- oid:['doc',doc('oi',[['품목','무선 이어폰'],['수량','1개'],['거래번호','T-1024']])],
  pimd:['',ident(pimd,'pi'),'PIMD'],oimd:['',ident(oimd,'oi'),'OIMD'],
  pomd:['',ident(pomd,'mix'),'POMD'],pomd2:['',ident(open(ds),'mix'),'서명 속 POMD'],
  ds:['',ic('seal'),'이중서명 DS'],env:['',ic('env'),'암호문'],eks:['',ic('lkey'),'전자봉투'],
@@ -189,13 +208,6 @@ const T={
 
 /* ---- 단계: at은 {물건:[x%, y%, 등장 시각(초), 이름 바꾸기]}, ln은 [출발, 도착] ---- */
 const S=[
-{sc:'net',pl:'인터넷 쇼핑',gl:['SET'],t:'카드번호는 은행만, 주문 내용은 상점만',
- p:['고객은 주문정보(OI)와 지불정보(PI)를 보냅니다. 상점이 카드번호를 알 필요는 없고, 은행이 무엇을 샀는지 알 필요도 없습니다.','그런데 완전히 떼어 놓으면 “이 결제는 이 주문의 것”이라는 증거가 사라집니다. 이중서명은 <b>서로 숨기면서도 하나로 묶는</b> 방법입니다.'],
- at:{cust:[50,15,0],bank:[18,78,.4],shop:[82,78,.4],pi:[33,46,1],oi:[67,46,1]},ln:[['cust','pi'],['pi','bank'],['cust','oi'],['oi','shop']]},
-{sc:'cust',pl:'고객 PC',t:'거래를 두 장으로 나눈다',
- p:['고객 PC의 지갑 프로그램이 거래 내용을 두 메시지로 만듭니다. 양쪽에 같은 거래번호가 들어갑니다.'],
- fx:['PI = 은행이 볼 지불정보','OI = 상점이 볼 주문정보'],
- at:{pi:[25,12,0],oi:[75,12,0],pid:[25,60,.5],oid:[75,60,.5]},ln:[]},
 {sc:'cust',pl:'고객 PC',t:'각각 해시해 지문을 만든다',
  p:['해시는 내용을 짧은 고정 길이 값으로 바꿉니다. 내용이 조금만 달라져도 값이 달라지고, 값에서 원문을 되돌릴 수는 없습니다.'],easy:'원문 대신 보여줄 수 있는 지문입니다.',
  fx:['PIMD = H(PI)',pimd.slice(0,16)+'…','OIMD = H(OI)',oimd.slice(0,16)+'…'],
@@ -254,13 +266,16 @@ const gloss=ks=>ks.map(k=>`<dt>${k}</dt><dd><b>${G[k][0]}</b><br>${G[k][1]}</dd>
 const used=s=>{
   const t=[s.t,...s.p,...s.fx||[],...Object.entries(s.at).map(([k,a])=>a[3]||T[k][2]||'')].join(' ').replace(/<[^>]*>/g,'');
   const ops=Object.keys(s.at).filter(k=>T[k][0]==='op h').map(k=>T[k][1]); // 그림 속 H, E, D 표시
-  return Object.keys(G).filter(k=>s.gl?.includes(k)||ops.includes(k)||(k==='‖'?t.includes(k):new RegExp(`\\b${k}\\b`).test(t)));
+  return Object.keys(G).filter(k=>ops.includes(k)||(k==='‖'?t.includes(k):new RegExp(`\\b${k}\\b`).test(t)));
 };
 document.querySelectorAll('[data-gl]').forEach(d=>d.innerHTML=gloss(d.dataset.gl.split(' ')));
 
 const stage=$('stage'),lines=$('lines'),nav=document.querySelector('nav'),el={};
-for(const k in T){const [c,g,n]=T[k],d=el[k]=document.createElement('div');d.className='it '+c;d.innerHTML=c==='doc'?g:`<i>${g}</i><b>${n}</b>`;stage.append(d)}
-nav.innerHTML=S.map((s,i)=>`<button aria-label="${i+1}단계: ${s.t}">${i+1}</button>`).join('');
+for(const k in T){const [c,g,n]=T[k],d=el[k]=document.createElement('div');d.className='it '+c;d.innerHTML=`<i>${g}</i><b>${n}</b>`;stage.append(d)}
+// 단계 묶음: [이름, 단계 수]
+const GR=[['이중서명 만들기',3],['지불정보 잠그기',3],['전송과 검증',4]];
+nav.innerHTML=GR.map(g=>`<span style="grid-column:span ${g[1]}">${g[0]}</span>`).join('')+S.map((s,i)=>`<button aria-label="${i+1}단계: ${s.t}">${i+1}</button>`).join('');
+const steps=[...nav.querySelectorAll('button')],heads=[...nav.querySelectorAll('span')];
 let cur=0;
 function show(i,replay){
   cur=Math.max(0,Math.min(S.length-1,i));const s=S[cur];
@@ -281,11 +296,12 @@ function show(i,replay){
   for(const k of fresh){el[k].style.transition='';el[k].style.transitionDelay=s.at[k][2]+'s'}
   for(const k in s.at){const e=el[k];e.style.left=s.at[k][0]+'%';e.style.top=s.at[k][1]+'%';e.classList.add('on')}
   lines.innerHTML=s.ln.map(([a,b])=>{const p=s.at[a],q=s.at[b];return `<path d="M${p[0]} ${p[1]}L${q[0]} ${q[1]}" style="animation-delay:${Math.max(p[2],q[2])+.3}s,0s"/>`}).join('');
-  [...nav.children].forEach((b,j)=>{b.className=j<cur?'past':'';j===cur?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')});
+  let end=0;heads.forEach((h,j)=>{const from=end;end+=GR[j][1];h.className=cur>=from&&cur<end?'now':''});
+  steps.forEach((b,j)=>{b.className=j<cur?'past':'';j===cur?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')});
   $('prev').disabled=!cur;$('next').disabled=cur===S.length-1;
   if(!replay||!$('text').innerHTML)$('text').innerHTML=`<h2>${s.t}</h2>${s.p.map(x=>`<p>${x}</p>`).join('')}${s.easy?`<p class="easy">${s.easy}</p>`:''}${s.fx?`<div class="fx">${s.fx.map(x=>`<div>${x}</div>`).join('')}</div>`:''}<dl class="gl" aria-label="약어 풀이">${gloss(used(s))}</dl>`;
 }
-nav.onclick=e=>{const i=[...nav.children].indexOf(e.target);if(i>=0)show(i)};
+nav.onclick=e=>{const i=steps.indexOf(e.target);if(i>=0)show(i)};
 $('prev').onclick=()=>show(cur-1);$('next').onclick=()=>show(cur+1);$('again').onclick=()=>show(cur,true);
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
 
@@ -306,8 +322,8 @@ $('foi').oninput=$('fpi').oninput=lab;
 
 /* claude.ai에서 새 버전이 배포될 때만 상태를 복원한다. 다른 환경에서는 동작하지 않는다 */
 const hot=window.claude?.hot;
-const start=d=>{$('foi').value=d?.o??P[1][1];$('fpi').value=d?.p??PI;swap=d?.w?1:0;show(d?.c|0);lab()};
-hot?.snapshot?.(()=>({o:$('foi').value,p:$('fpi').value,w:swap,c:cur}));
+const start=d=>{$('foi').value=d?.o??P[1][1];$('fpi').value=d?.p??PI;swap=d?.w?1:0;show(d?.n|0);lab()};
+hot?.snapshot?.(()=>({o:$('foi').value,p:$('fpi').value,w:swap,n:cur}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script></body></html>
