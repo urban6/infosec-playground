@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SET 이중서명</title>
+<meta name="claude:search" content="SET 전자결제 프로토콜의 이중서명(dual signature)을 10단계 애니메이션으로 설명하는 한국어 학습 페이지. 주문정보와 지불정보가 해시, 서명, 전자봉투를 거쳐 상점과 은행에서 검증되는 과정을 넘겨 보고, 값을 직접 바꿔 검증이 실패하는 모습을 확인한다. 장소마다 배경색이 바뀌는 그림 무대가 있다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#15171c);--ink:light-dark(#17191f,#f1f2f5);--soft:light-dark(#4d525e,#b4b9c5);--rule:light-dark(#d4d7de,#3a3e49);
+--card:light-dark(#fff,#262a33);
+--pi:light-dark(#2453d6,#86a6ff);--oi:light-dark(#e87500,#ffa646);--mix:light-dark(#7a2fb5,#cf9bf5);--seal:light-dark(#c81e3a,#ff7a8c);
+--net:light-dark(#ffe08a,#4a3d12);--cust:light-dark(#9fd8fa,#123f59);--shop:light-dark(#ffc3ac,#5a2b1b);--bank:light-dark(#cbc3fa,#35296b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+.band{padding:clamp(24px,4vw,56px) max(4vw,16px)}.in{max-width:1200px;margin:auto}
+h1,h2,h3{font-family:"Do Hyeon","Apple SD Gothic Neo",sans-serif;font-weight:400;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,50px)}h2{font-size:clamp(28px,3.6vw,38px)}h3{font-size:23px}
+p{margin:10px 0 0;max-width:44em}
+code,.mono{font-family:"IBM Plex Mono",Consolas,monospace;font-size:.94em}
+button{font:inherit;color:inherit;min-height:44px;cursor:pointer;border:2px solid var(--ink);background:var(--card);border-radius:8px;padding:6px 16px}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--seal);outline-offset:2px}
+svg.ic{width:100%;height:100%;display:block}
+
+/* 단계별 무대 */
+#player{transition:background .6s;padding-top:clamp(18px,3vw,36px)}
+[data-scene=net]{background:var(--net)}[data-scene=cust]{background:var(--cust)}[data-scene=shop]{background:var(--shop)}[data-scene=bank]{background:var(--bank)}
+.play{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px 40px;margin-top:14px}
+.left{grid-row:1}
+#stage{position:relative;height:480px}
+#lines{position:absolute;inset:0;width:100%;height:100%}
+#lines path{stroke:var(--ink);stroke-width:2.5;fill:none;stroke-dasharray:7 7;vector-effect:non-scaling-stroke;opacity:0;animation:show .4s forwards,flow .9s linear infinite}
+@keyframes show{to{opacity:.65}}@keyframes flow{to{stroke-dashoffset:-14}}
+.it{position:absolute;width:max-content;transform:translate(-50%,-50%) scale(.3);opacity:0;visibility:hidden;text-align:center;transition:left .8s,top .8s,transform .5s,opacity .4s,visibility .4s}
+.it.on{opacity:1;visibility:visible;transform:translate(-50%,-50%)}
+.it i{display:block;width:54px;height:54px;margin:auto}
+.it b{display:inline-block;margin-top:2px;padding:0 6px;white-space:nowrap;border-radius:5px;background:var(--card);font-size:13px;line-height:1.55;font-weight:600}
+.it.who i{width:88px;height:88px}
+.it.op i{width:44px;height:44px}.it.op.h i{width:34px;height:34px}
+.it.op.h i{background:var(--ink);color:var(--bg);border-radius:50%;font:600 19px/34px "IBM Plex Mono",monospace}
+.it.doc{width:min(44%,190px)}.it.doc dl{margin:0;padding:12px;background:var(--card);border-top:7px solid var(--c);text-align:left;font-size:14px;line-height:1.5;box-shadow:5px 6px 0 #0003}
+.doc dt{color:var(--soft);font-size:13px}.doc dd{margin:0 0 5px;font-weight:600}
+.id{display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border:3px solid var(--c);border-radius:6px;padding:3px;aspect-ratio:1}
+.id s{aspect-ratio:1}.id .f{background:var(--c)}
+#place{font-weight:600}
+nav{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:8px}
+nav button{padding:0;border-width:0 0 5px;border-color:#0003;border-radius:4px;background:light-dark(#fff8,#0004)}
+nav button.past{border-color:var(--ink)}nav button[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctl{display:flex;gap:8px;margin-top:10px}.ctl #next{background:var(--ink);color:var(--bg);flex:1}
+#text{align-self:center}#text h2{margin-top:2px}
+.fx{margin-top:16px;padding:12px 14px;background:var(--card);border-radius:8px;font-size:15px;line-height:1.75}.fx div{font-family:"IBM Plex Mono",Consolas,monospace}
+.easy{font-weight:600}
+
+/* 변조 실험 */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 40px;margin-top:22px}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.pre [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+label{display:block;font-weight:600}input{display:block;width:100%;min-height:46px;margin-top:4px;font:inherit;font-size:16px;color:inherit;background:var(--card);border:2px solid var(--ink);border-radius:8px;padding:8px 12px}
+.vr{padding:18px;border-radius:12px}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin-top:14px;text-align:center;font-size:14px;line-height:1.45}
+.cmp .id{width:84px;margin:0 auto 6px}.cmp .eq{font:400 46px/1 "Do Hyeon",sans-serif}
+.out{font-weight:600;font-size:18px}.bad{--c:var(--seal)}
+#say{font-size:18px;min-height:3.4em}
+
+table{width:100%;border-collapse:collapse;margin-top:20px}th,td{text-align:left;padding:13px 10px 13px 0;border-top:2px solid var(--rule);vertical-align:top}thead th{border:0;padding-block:4px}
+tbody th{white-space:nowrap}td strong{display:block;font:400 22px/1.3 "Do Hyeon",sans-serif}
+.qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 48px;margin-top:22px}
+.note{font-size:14px;color:var(--soft);max-width:60em}
+@media(max-width:860px){.play,.qa{grid-template-columns:minmax(0,1fr)}.left{grid-row:auto}}
+@media(max-width:600px){#stage{height:440px}.two{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}#lines path{animation:none;opacity:.65}}
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="receipt" viewBox="0 0 64 64"><path d="M12 5h40v54l-7-5-6 5-7-5-7 5-6-5-7 5z" fill="#fff" stroke="#17191f" stroke-width="3" stroke-linejoin="round"/><path d="M12 5h40v11H12z" fill="#e87500" stroke="#17191f" stroke-width="3"/><path d="M20 25h24M20 33h24M20 41h13" stroke="#17191f" stroke-width="3"/></symbol>
+<symbol id="card" viewBox="0 0 64 64"><rect x="4" y="13" width="56" height="38" rx="5" fill="#3d6df0" stroke="#17191f" stroke-width="3"/><path d="M4 21h56v8H4z" fill="#17191f"/><rect x="11" y="35" width="11" height="9" rx="2" fill="#ffd56b"/><path d="M30 42h22" stroke="#fff" stroke-width="3" stroke-dasharray="6 3"/></symbol>
+<symbol id="seal" viewBox="0 0 64 64"><path d="M22 38l-7 22 10-4 6 6 3-18zM42 38l7 22-10-4-6 6-3-18z" fill="#8f1229"/><path d="M32 3l7 5 9-1 3 8 8 4-2 9 3 8-8 5-3 8-9-1-8 5-8-5-9 1-3-8-6-5 2-8-2-9 8-4 3-8 9 1z" fill="#d92443" stroke="#17191f" stroke-width="3" stroke-linejoin="round"/><path d="M22 27l7 8 14-15" fill="none" stroke="#fff" stroke-width="5"/></symbol>
+<symbol id="env" viewBox="0 0 64 64"><path d="M4 13h56v40H4z" fill="#f6e3b8" stroke="#17191f" stroke-width="3" stroke-linejoin="round"/><path d="M4 53l22-20M60 53L38 33" stroke="#17191f" stroke-width="2"/><path d="M4 13l28 24 28-24z" fill="#e9c982" stroke="#17191f" stroke-width="3" stroke-linejoin="round"/><path d="M27 33v-4a5 5 0 0 1 10 0v4" fill="none" stroke="#17191f" stroke-width="3"/><rect x="23" y="33" width="18" height="14" rx="2" fill="#17191f"/><circle cx="32" cy="40" r="2.5" fill="#fff"/></symbol>
+<symbol id="key" viewBox="0 0 64 64"><path d="M29 27h31v10h-6v8h-8v-8H29z" fill="var(--k)" stroke="#17191f" stroke-width="3" stroke-linejoin="round"/><circle cx="19" cy="32" r="15" fill="var(--k)" stroke="#17191f" stroke-width="3"/><circle cx="16" cy="32" r="5" fill="#fff" stroke="#17191f" stroke-width="3"/></symbol>
+<symbol id="lkey" viewBox="0 0 64 64"><path d="M18 28v-9a14 14 0 0 1 28 0v9" fill="none" stroke="#17191f" stroke-width="6"/><rect x="8" y="27" width="48" height="33" rx="5" fill="#cbc3fa" stroke="#17191f" stroke-width="3"/><svg x="15" y="27" width="34" height="34" style="--k:#ffd56b"><use href="#key"/></svg></symbol>
+<symbol id="person" viewBox="0 0 64 64"><path d="M8 62c0-17 9-24 24-24s24 7 24 24z" fill="#1c86c7" stroke="#17191f" stroke-width="2.5"/><path d="M26 32h12v9a6 6 0 0 1-12 0z" fill="#eab68f"/><circle cx="32" cy="22" r="13" fill="#f7cba8" stroke="#17191f" stroke-width="2.5"/><path d="M18 22C16 6 30 4 36 7c9 1 12 8 10 15-4-2-6-5-7-8-5 4-13 4-18 4z" fill="#3a2620"/><path d="M27 23v2M37 23v2M29 29q3 3 6 0" stroke="#17191f" stroke-width="2" fill="none"/></symbol>
+<symbol id="shop" viewBox="0 0 64 64"><path d="M8 26h48v34H8z" fill="#fff4ec" stroke="#17191f" stroke-width="2.5"/><path d="M36 36h13v24H36z" fill="#8a4a2f" stroke="#17191f" stroke-width="2"/><path d="M14 36h16v13H14z" fill="#9fd8fa" stroke="#17191f" stroke-width="2"/><path d="M9 7h46l6 17H3z" fill="#fff" stroke="#17191f" stroke-width="2.5"/><path d="M9 7h9l-3 17H3zM27 7h10l2 17H25zM46 7h9l6 17H49z" fill="#e0482b"/><path d="M3 24h58v5H3z" fill="#b53018"/></symbol>
+<symbol id="bank" viewBox="0 0 64 64"><path d="M32 4l28 17H4z" fill="#7a68e0" stroke="#17191f" stroke-width="2.5" stroke-linejoin="round"/><circle cx="32" cy="15" r="4" fill="#ffd56b"/><path d="M8 21h48v31H8z" fill="#4b3aa8"/><path d="M12 23h7v28h-7zM28 23h8v28h-8zM45 23h7v28h-7z" fill="#fff" stroke="#17191f" stroke-width="2"/><path d="M4 51h56v9H4z" fill="#e6e1ff" stroke="#17191f" stroke-width="2.5"/></symbol>
+</defs></svg>
+
+<main>
+<section class="band" id="player" data-scene="net"><div class="in">
+<h1>SET 이중서명</h1>
+<div class="play">
+ <div class="left">
+  <div id="place"></div>
+  <div id="stage" role="img"><svg id="lines" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div>
+  <nav aria-label="단계"></nav>
+  <div class="ctl"><button id="prev">이전</button><button id="again">다시 재생</button><button id="next">다음</button></div>
+ </div>
+ <div id="text" aria-live="polite"></div>
+</div></div></section>
+
+<section class="band"><div class="in">
+<h2>값을 바꾸면 어디서 들킬까?</h2>
+<p>고객은 원본에 이미 서명했습니다. 상점과 은행이 받은 내용을 바꿔 보세요. 무늬는 해시값으로 그린 것이라 값이 같으면 무늬도 같습니다.</p>
+<div class="pre" id="pre"></div>
+<div class="two">
+ <label for="foi">상점이 받은 주문정보(OI)<input id="foi" autocomplete="off"></label>
+ <label for="fpi">은행이 받은 지불정보(PI)<input id="fpi" autocomplete="off"></label>
+ <div class="vr" data-scene="shop" id="vs"></div>
+ <div class="vr" data-scene="bank" id="vb"></div>
+</div>
+<p id="say" aria-live="polite"></p>
+</div></section>
+
+<section class="band" data-scene="cust"><div class="in">
+<h2>둘 다 검증하지만, 보는 것은 다르다</h2>
+<table><thead><tr><th></th><th>상점</th><th>은행</th></tr></thead><tbody>
+<tr><th>주문정보</th><td><strong>원문을 본다</strong>직접 해시해 OIMD를 만든다</td><td><strong>해시만 본다</strong>OIMD를 받는다</td></tr>
+<tr><th>지불정보</th><td><strong>해시만 본다</strong>PIMD를 받는다</td><td><strong>원문을 본다</strong>직접 해시해 PIMD를 만든다</td></tr>
+<tr><th>검증식</th><td><code>H(PIMD ‖ H(OI)) = D(PUc, DS)</code></td><td><code>H(H(PI) ‖ OIMD) = D(PUc, DS)</code></td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>헷갈리기 쉬운 부분</h2>
+<div class="qa">
+<div><h3>이름은 이중서명인데, 서명은 몇 번?</h3><p>한 번입니다. 두 메시지의 해시를 묶은 값(POMD)에 한 번 서명합니다. ‘이중’은 서명 하나가 두 메시지를 함께 보증한다는 뜻입니다.</p></div>
+<div><h3>OI와 PI에 따로 서명하면 안 되나?</h3><p>각각의 위조는 막아도 둘이 같은 거래라는 증거가 남지 않습니다. 상점이 같은 고객의 다른 주문서를 가져와 이 결제에 붙여도 두 서명 모두 정상으로 보입니다.</p></div>
+<div><h3>카드번호를 숨기는 것이 이중서명인가?</h3><p>이중서명은 연결과 무결성, 인증을 맡습니다. PI를 상점에게 숨기는 일은 세션키 암호화와 전자봉투가 맡습니다. 이중서명 덕분에 원문 대신 해시만 줘도 검증이 됩니다.</p></div>
+<div><h3>상점이 PIMD로 카드번호를 맞혀 볼 수 있지 않나?</h3><p>카드번호는 후보가 한정되어 있어 그냥 해시하면 대입 공격이 가능합니다. 그래서 PI에는 추측할 수 없는 비밀 난수도 함께 넣습니다.</p></div>
+</div>
+<p class="note" style="margin-top:32px">SET은 1996년 Visa와 Mastercard가 주도해 발표한 카드 결제 규격이며 널리 보급되지는 못했습니다. 이 페이지의 해시(SHA-1)와 서명(RSA)은 브라우저에서 실제로 계산합니다. 다만 키는 256비트이고 padding을 생략한 학습용이라 실무에 쓰면 안 됩니다. SHA-1도 지금은 안전하지 않습니다. 암호화와 전자봉투는 그림으로만 표현했습니다. 실제 SET의 OI에는 품목 대신 거래 ID 같은 참조값이 들어가지만, 이해하기 쉽도록 품목으로 바꿨습니다. 거래 정보는 모두 가상입니다.</p>
+</div></section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>s.replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+
+/* ---- 암호 연산 (학습용) ---- */
+const utf=s=>[...new TextEncoder().encode(s)], unhex=h=>h.match(/../g).map(x=>parseInt(x,16));
+function sha1(bytes){
+  const b=[...bytes],n=b.length*8,rol=(x,k)=>x<<k|x>>>32-k;
+  b.push(128);while(b.length%64!==56)b.push(0);
+  for(let i=7;i>=0;i--)b.push(Math.floor(n/2**(8*i))&255);
+  const h=[0x67452301,0xefcdab89,0x98badcfe,0x10325476,0xc3d2e1f0];
+  for(let o=0;o<b.length;o+=64){
+    const w=[];let [p,q,r,s,t]=h;
+    for(let i=0;i<80;i++){
+      w[i]=i<16?b[o+4*i]<<24|b[o+4*i+1]<<16|b[o+4*i+2]<<8|b[o+4*i+3]:rol(w[i-3]^w[i-8]^w[i-14]^w[i-16],1);
+      const [f,k]=i<20?[q&r|~q&s,0x5a827999]:i<40?[q^r^s,0x6ed9eba1]:i<60?[q&r|q&s|r&s,0x8f1bbcdc]:[q^r^s,0xca62c1d6];
+      [p,q,r,s,t]=[rol(p,5)+f+t+k+w[i]|0,p,rol(q,30),r,s];
+    }
+    [p,q,r,s,t].forEach((v,i)=>h[i]=h[i]+v|0);
+  }
+  return h.map(v=>(v>>>0).toString(16).padStart(8,'0')).join('');
+}
+const modpow=(b,e,m)=>{let r=1n;for(b%=m;e;e>>=1n){if(e&1n)r=r*b%m;b=b*b%m}return r};
+// 공개된 데모용 키. 실제 비밀이 아님
+const N=0xd44344f7af4d0162c01a5e21918bf35d32a6349fc7d9bfad55c0cfd6c7ea5cc9n, E=65537n, D=0x147aa505cc98fe603bae8f9467897c223db5a969ab60d41adc9ebcc7f9a1df4dn;
+const H=s=>sha1(utf(s)), H2=(a,b)=>sha1(unhex(a+b));
+const sign=h=>modpow(BigInt('0x'+h),D,N).toString(16).padStart(64,'0'), open=s=>modpow(BigInt('0x'+s),E,N).toString(16).padStart(40,'0');
+
+const OI='무선 이어폰 1개, 거래번호 T-1024', PI='카드 0000-1111-2222-3333, 89,000원, 거래번호 T-1024, 난수 7f3a91c4';
+const oimd=H(OI),pimd=H(PI),pomd=H2(pimd,oimd),ds=sign(pomd);
+const otherDS=sign(H2(H(PI.replaceAll('1024','0977')),H(OI.replaceAll('1024','0977'))));
+
+/* ---- 해시값으로 그리는 좌우대칭 무늬 ---- */
+const ident=(h,c)=>{let o='';for(let y=0;y<5;y++)for(let x=0;x<5;x++)o+=`<s class="${parseInt(h[y*3+Math.min(x,4-x)],16)%2?'f':''}"></s>`;return `<span class="id" style="--c:var(--${c})">${o}</span>`};
+const ic=(n,k)=>`<svg class="ic" style="--k:${k||''}"><use href="#${n}"/></svg>`;
+
+/* ---- 무대에 오르는 물건: [종류, 그림, 이름] ---- */
+const doc=(c,rows)=>`<dl style="--c:var(--${c})">${rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>`;
+const T={
+ cust:['who',ic('person'),'고객'],shop:['who',ic('shop'),'상점'],bank:['who',ic('bank'),'은행'],
+ pi:['',ic('card'),'지불정보 PI'],oi:['',ic('receipt'),'주문정보 OI'],
+ pid:['doc',doc('pi',[['카드번호','0000-1111-2222-3333'],['금액','89,000원'],['거래번호','T-1024']])],
+ oid:['doc',doc('oi',[['품목','무선 이어폰'],['수량','1개'],['거래번호','T-1024']])],
+ pimd:['',ident(pimd,'pi'),'PIMD'],oimd:['',ident(oimd,'oi'),'OIMD'],
+ pomd:['',ident(pomd,'mix'),'POMD'],pomd2:['',ident(open(ds),'mix'),'서명 속 POMD'],
+ ds:['',ic('seal'),'이중서명 DS'],env:['',ic('env'),'암호문'],eks:['',ic('lkey'),'전자봉투'],
+ h1:['op h','H','해시'],h2:['op h','H','해시'],h3:['op h','H','이어서 해시'],eq:['op h','=','일치'],
+ prc:['op',ic('key','#ff7a8c'),'고객 개인키'],puc:['op',ic('key','#9fd8fa'),'고객 공개키'],
+ pub:['op',ic('key','#cbc3fa'),'은행 공개키'],prb:['op',ic('key','#8a76f0'),'은행 개인키'],ks:['',ic('key','#ffd56b'),'세션키 Ks']};
+
+/* ---- 단계: at은 {물건:[x%, y%, 등장 시각(초), 이름 바꾸기]}, ln은 [출발, 도착] ---- */
+const S=[
+{sc:'net',pl:'인터넷 쇼핑',t:'카드번호는 은행만, 주문 내용은 상점만',
+ p:['고객은 주문정보(OI)와 지불정보(PI)를 보냅니다. 상점이 카드번호를 알 필요는 없고, 은행이 무엇을 샀는지 알 필요도 없습니다.','그런데 완전히 떼어 놓으면 “이 결제는 이 주문의 것”이라는 증거가 사라집니다. 이중서명은 <b>서로 숨기면서도 하나로 묶는</b> 방법입니다.'],
+ at:{cust:[50,15,0],bank:[18,78,.4],shop:[82,78,.4],pi:[33,46,1],oi:[67,46,1]},ln:[['cust','pi'],['pi','bank'],['cust','oi'],['oi','shop']]},
+{sc:'cust',pl:'고객 PC',t:'거래를 두 장으로 나눈다',
+ p:['고객 PC의 지갑 프로그램이 거래 내용을 두 메시지로 만듭니다. 양쪽에 같은 거래번호가 들어갑니다.'],
+ fx:['PI = 은행이 볼 지불정보','OI = 상점이 볼 주문정보'],
+ at:{pi:[25,12,0],oi:[75,12,0],pid:[25,60,.5],oid:[75,60,.5]},ln:[]},
+{sc:'cust',pl:'고객 PC',t:'각각 해시해 지문을 만든다',
+ p:['해시는 내용을 짧은 고정 길이 값으로 바꿉니다. 내용이 조금만 달라져도 값이 달라지고, 값에서 원문을 되돌릴 수는 없습니다.'],easy:'원문 대신 보여줄 수 있는 지문입니다.',
+ fx:['PIMD = H(PI)',pimd.slice(0,16)+'…','OIMD = H(OI)',oimd.slice(0,16)+'…'],
+ at:{pi:[25,14,0],oi:[75,14,0],h1:[25,45,.7],h2:[75,45,.7],pimd:[25,79,1.4],oimd:[75,79,1.4]},ln:[['pi','h1'],['h1','pimd'],['oi','h2'],['h2','oimd']]},
+{sc:'cust',pl:'고객 PC',t:'두 지문을 이어 붙여 한 번 더 해시한다',
+ p:['PIMD 뒤에 OIMD를 붙이고(‖) 다시 해시합니다. 결과인 POMD는 두 메시지 모두에 의존하므로, 어느 한쪽만 바뀌어도 달라집니다.'],easy:'두 장의 문서가 여기서 한 묶음이 됩니다.',
+ fx:['POMD = H(PIMD ‖ OIMD)',pomd.slice(0,16)+'…'],
+ at:{pimd:[25,14,0],oimd:[75,14,0],h3:[50,46,.8],pomd:[50,80,1.6]},ln:[['pimd','h3'],['oimd','h3'],['h3','pomd']]},
+{sc:'cust',pl:'고객 PC',t:'고객 개인키로 서명한다',
+ p:['POMD를 고객의 개인키로 암호화한 결과가 <b>이중서명(DS)</b>입니다. 개인키는 고객만 가지고 있으므로 고객이 승인했다는 증거가 됩니다.'],easy:'묶음 위에 고객만 찍을 수 있는 도장을 찍었습니다.',
+ fx:['DS = E(PRc, POMD)',ds.slice(0,16)+'…'],
+ at:{pomd:[50,14,0],prc:[50,46,.7],ds:[50,80,1.4]},ln:[['pomd','prc'],['prc','ds']]},
+{sc:'cust',pl:'고객 PC',t:'은행 몫은 상점이 못 읽게 잠근다',
+ p:['PI, DS, OIMD를 일회용 세션키 Ks로 암호화합니다. 그리고 Ks를 은행의 공개키로 잠급니다. 이것이 전자봉투이고, 은행만 열 수 있습니다.'],
+ fx:['암호문 = E(Ks, [PI ‖ DS ‖ OIMD])','전자봉투 = E(PUb, Ks)'],
+ at:{pi:[18,13,0],ds:[50,13,0],oimd:[82,13,0],ks:[38,47,.6],env:[38,82,1.3],pub:[82,47,1.9],eks:[82,82,2.5]},ln:[['pi','ks'],['ds','ks'],['oimd','ks'],['ks','env'],['ks','pub'],['pub','eks']]},
+{sc:'shop',pl:'고객 PC에서 상점 서버로',t:'상점에 한꺼번에 보낸다',
+ p:['상점은 OI, PIMD, DS와 고객 인증서를 받습니다. 인증서에는 서명을 확인할 고객 공개키가 들어 있습니다.','아랫줄의 암호문과 전자봉투는 상점이 열지 못합니다. 나중에 은행으로 전달만 합니다.'],
+ at:{cust:[50,14,0],pimd:[18,51,.5],oi:[50,51,.7],ds:[82,51,.9],env:[33,84,1.3],eks:[67,84,1.5]},ln:[['cust','pimd'],['cust','oi'],['cust','ds'],['cust','env'],['cust','eks']]},
+{sc:'shop',pl:'상점 서버',t:'상점은 카드번호 없이 검증한다',
+ p:['받은 OI를 직접 해시하고, 함께 받은 PIMD 뒤에 붙여 POMD를 다시 계산합니다. 이 값을 고객 공개키로 DS를 풀어 나온 값과 비교합니다.','무늬가 같으면 주문서가 원본이고 고객이 서명했다는 뜻입니다.'],
+ fx:['H(PIMD ‖ H(OI)) = D(PUc, DS)'],
+ at:{pimd:[18,12,0,'받은 PIMD'],oi:[49,12,0],ds:[83,12,0],h2:[49,31,.6],oimd:[49,50,1.1,'계산한 OIMD'],h3:[24,59,1.8],pomd:[24,85,2.4,'계산한 POMD'],puc:[83,46,2.9],pomd2:[83,85,3.5],eq:[54,85,4.2]},
+ ln:[['oi','h2'],['h2','oimd'],['pimd','h3'],['oimd','h3'],['h3','pomd'],['ds','puc'],['puc','pomd2']]},
+{sc:'bank',pl:'은행 (지불 게이트웨이)',t:'은행이 봉투를 연다',
+ p:['상점은 승인 요청과 함께 암호문과 전자봉투를 전달합니다. 은행은 자기 개인키로 봉투에서 Ks를 꺼내고, Ks로 암호문을 풀어 PI, OIMD, DS를 얻습니다.','실제로는 카드사 망과 연결된 지불 게이트웨이가 이 일을 합니다.'],
+ fx:['Ks = D(PRb, 전자봉투)','[PI ‖ DS ‖ OIMD] = D(Ks, 암호문)'],
+ at:{env:[20,13,0],eks:[80,13,0],prb:[80,47,.6],ks:[48,47,1.2],pi:[18,83,2],oimd:[50,83,2.2],ds:[82,83,2.4]},ln:[['eks','prb'],['prb','ks'],['env','ks'],['ks','pi'],['ks','oimd'],['ks','ds']]},
+{sc:'bank',pl:'은행 (지불 게이트웨이)',t:'은행은 주문 내용 없이 검증한다',
+ p:['상점과 거울처럼 반대입니다. PI는 직접 해시하고 OIMD는 받은 것을 씁니다. 결과가 DS 속 POMD와 같으면 지불정보가 원본입니다.','은행은 PI의 거래번호가 상점이 승인 요청한 거래번호와 같은지도 확인한 뒤 결제를 승인합니다.'],
+ fx:['H(H(PI) ‖ OIMD) = D(PUc, DS)'],
+ at:{pi:[18,12,0],oimd:[49,12,0,'받은 OIMD'],ds:[83,12,0],h1:[18,31,.6],pimd:[18,50,1.1,'계산한 PIMD'],h3:[46,59,1.8],pomd:[27,85,2.4,'계산한 POMD'],puc:[83,46,2.9],pomd2:[83,85,3.5],eq:[55,85,4.2]},
+ ln:[['pi','h1'],['h1','pimd'],['pimd','h3'],['oimd','h3'],['h3','pomd'],['ds','puc'],['puc','pomd2']]}
+];
+
+const stage=$('stage'),lines=$('lines'),nav=document.querySelector('nav'),el={};
+for(const k in T){const [c,g,n]=T[k],d=el[k]=document.createElement('div');d.className='it '+c;d.innerHTML=c==='doc'?g:`<i>${g}</i><b>${n}</b>`;stage.append(d)}
+nav.innerHTML=S.map((s,i)=>`<button aria-label="${i+1}단계: ${s.t}">${i+1}</button>`).join('');
+let cur=0;
+function show(i,replay){
+  cur=Math.max(0,Math.min(S.length-1,i));const s=S[cur];
+  $('player').dataset.scene=s.sc;$('place').textContent=s.pl;
+  stage.setAttribute('aria-label',s.pl+': '+s.t);
+  const fresh=[];
+  for(const k in el){
+    const e=el[k],a=s.at[k];
+    e.style.transitionDelay='0s';
+    if(!a){e.classList.remove('on');continue}
+    if(T[k][2])e.lastChild.textContent=a[3]||T[k][2];
+    if(replay||!e.classList.contains('on')){ // 새 물건은 자신을 만든 물건의 위치에서 나온다
+      const src=s.ln.find(l=>l[1]===k),f=src?s.at[src[0]]:a;
+      e.style.transition='none';e.classList.remove('on');e.style.left=f[0]+'%';e.style.top=f[1]+'%';fresh.push(k);
+    }
+  }
+  stage.offsetWidth; // 시작 위치를 확정한 뒤 이동시킨다
+  for(const k of fresh){el[k].style.transition='';el[k].style.transitionDelay=s.at[k][2]+'s'}
+  for(const k in s.at){const e=el[k];e.style.left=s.at[k][0]+'%';e.style.top=s.at[k][1]+'%';e.classList.add('on')}
+  lines.innerHTML=s.ln.map(([a,b])=>{const p=s.at[a],q=s.at[b];return `<path d="M${p[0]} ${p[1]}L${q[0]} ${q[1]}" style="animation-delay:${Math.max(p[2],q[2])+.3}s,0s"/>`}).join('');
+  [...nav.children].forEach((b,j)=>{b.className=j<cur?'past':'';j===cur?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')});
+  $('prev').disabled=!cur;$('next').disabled=cur===S.length-1;
+  if(!replay||!$('text').innerHTML)$('text').innerHTML=`<h2>${s.t}</h2>${s.p.map(x=>`<p>${x}</p>`).join('')}${s.easy?`<p class="easy">${s.easy}</p>`:''}${s.fx?`<div class="fx">${s.fx.map(x=>`<div>${x}</div>`).join('')}</div>`:''}`;
+}
+nav.onclick=e=>{const i=[...nav.children].indexOf(e.target);if(i>=0)show(i)};
+$('prev').onclick=()=>show(cur-1);$('next').onclick=()=>show(cur+1);$('again').onclick=()=>show(cur,true);
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
+
+/* ---- 변조 실험 ---- */
+const P=[['원본 그대로',OI,PI,0],['주문 수량을 바꾼다',OI.replace('1개','9개'),PI,0],['결제 금액을 바꾼다',OI,PI.replace('89,000','890,000'),0],['다른 거래의 서명을 붙인다',OI,PI,1]];
+let swap=0;
+$('pre').innerHTML=P.map(p=>`<button>${p[0]}</button>`).join('');
+function lab(){
+  const o=$('foi').value,p=$('fpi').value,got=open(swap?otherDS:ds);
+  const box=(id,name,calc)=>{const ok=calc===got;
+    $(id).innerHTML=`<h3>${name}</h3><div class="cmp"><div>${ident(calc,'mix')}계산한 POMD<br><span class="mono">${calc.slice(0,8)}…</span></div><div class="eq">${ok?'=':'≠'}</div><div>${ident(got,'mix')}서명 속 POMD<br><span class="mono">${got.slice(0,8)}…</span></div></div><p class="out">${ok?'검증 성공':'검증 실패, 거래 거부'}</p>`;return ok};
+  const a=box('vs','상점의 검증',H2(pimd,H(o))),b=box('vb','은행의 검증',H2(H(p),oimd));
+  $('say').textContent=a&&b?'양쪽 모두 고객이 서명한 원본을 가지고 있습니다.':swap?'서명은 고객의 것이 맞지만 다른 거래(T-0977)의 것입니다. 해시 묶음이 달라 이 거래에는 재사용할 수 없습니다.':!a&&!b?'양쪽 원문이 모두 바뀌어 두 곳 모두 거부합니다.':!a?'바뀐 주문서는 서명과 맞지 않습니다. 상점이 나중에 “고객이 이렇게 주문했다”고 주장해도 같은 식으로 검증하면 거짓이 드러납니다. 은행은 원본 OIMD를 받았으므로 은행 쪽 검증은 성공합니다.':'은행이 바뀐 지불정보를 거부합니다. 상점은 원본 PIMD를 쓰므로 상점 쪽 검증은 성공합니다.';
+  [...$('pre').children].forEach((x,i)=>x.setAttribute('aria-pressed',P[i][1]===o&&P[i][2]===p&&P[i][3]===swap));
+}
+$('pre').onclick=e=>{const i=[...$('pre').children].indexOf(e.target);if(i<0)return;[,$('foi').value,$('fpi').value,swap]=P[i];lab()};
+$('foi').oninput=$('fpi').oninput=lab;
+
+/* claude.ai에서 새 버전이 배포될 때만 상태를 복원한다. 다른 환경에서는 동작하지 않는다 */
+const hot=window.claude?.hot;
+const start=d=>{$('foi').value=d?.o??P[1][1];$('fpi').value=d?.p??PI;swap=d?.w?1:0;show(d?.c|0);lab()};
+hot?.snapshot?.(()=>({o:$('foi').value,p:$('fpi').value,w:swap,c:cur}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
